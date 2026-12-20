@@ -11,7 +11,11 @@ def parse_amount(value) -> Decimal | None:
         return None
     if isinstance(value, (int, Decimal)):
         try:
-            return Decimal(value).quantize(Decimal("0.01"))
+            amount = Decimal(value)
+            rounded = amount.quantize(Decimal("0.01"))
+            if not amount.is_finite() or amount != rounded:
+                raise ValueError(value)
+            return rounded
         except (InvalidOperation, ValueError):
             raise ValueError(value)
     if not isinstance(value, str):
